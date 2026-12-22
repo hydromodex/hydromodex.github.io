@@ -52,3 +52,22 @@ footer{padding:38px var(--pad);border-top:1px solid #d6e1d8;display:grid;grid-te
 
 /* Общая ось фотографии и внешней перемотки */
 .service-media>.inspection-controls{width:100%;max-width:none;justify-self:center;margin-inline:auto;justify-content:center}
+/* After-reset layout */
+/* A full photo-height scene: no vertical centering gaps when image proportions differ. */
+.service-media{display:grid;grid-template-rows:auto 44px;align-items:start;row-gap:0}
+.service-image-stage{height:auto;aspect-ratio:16/10;position:relative}
+.service-image-stage>.service-visual{height:100%;max-width:100%;top:0;left:50%;transform:translateX(-50%);margin:0}
+.service-image-wrap{height:100%;width:100%}
+.service-panel .service-visual img,.service-panel[data-kind=water] img,.service-panel[data-kind=inspection] img{width:100%;height:100%;object-fit:cover;object-position:55% 50%;max-height:none}
+.service-media>.inspection-controls{height:44px;padding:0;align-items:center;width:100%;max-width:none;justify-content:center}
+.inspection-controls>button{min-height:36px;padding:5px 14px}
+.service-copy-stack{display:grid;min-width:0}
+.service-copy-stack>.service-description{grid-area:1/1;min-height:0;padding-top:12px}
+.service-sizer{visibility:hidden;pointer-events:none;user-select:none}
+/* System photo fills the same 4:3 stage as every other construction state. */
+.story-visual .story-window{height:auto;aspect-ratio:4/3;position:relative}
+.story-window .story-track{position:absolute;inset:0;height:100%}
+.story-visual .story-window:before{display:none}
+.story-slide.story-system img{padding:0;object-fit:cover;filter:none}
+@media(max-width:850px){.service-image-stage{aspect-ratio:4/3}.service-copy-stack>.service-description{padding-top:0}}
+@media(max-width:600px){.service-copy-stack>.service-description{padding-top:12px}.story-visual .story-window{border-radius:24px}.story-slide.story-system img{padding:0}.inspection-controls>button{min-height:36px}}

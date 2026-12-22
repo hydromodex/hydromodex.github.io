@@ -22,11 +22,16 @@ let raf=false;const progress=$('.scroll-progress');
 function scrollUpdate(){raf=false;const max=document.documentElement.scrollHeight-innerHeight;progress.style.transform='scaleX('+(max?scrollY/max:0)+')';if(innerWidth>600&&Date.now()>storyManualUntil){const r=$('.engineering-story').getBoundingClientRect();if(r.top<innerHeight*.6&&r.bottom>innerHeight*.35){let best=0,distance=Infinity;steps.forEach((s,i)=>{const d=Math.abs(s.getBoundingClientRect().top-innerHeight*.34);if(d<distance){distance=d;best=i}});setStage(best)}}}
 addEventListener('scroll',()=>{if(!raf){raf=true;requestAnimationFrame(scrollUpdate)}},{passive:true});addEventListener('resize',scrollUpdate);scrollUpdate();
 const buttons=$$('[data-service]'),panel=$('#service-panel'),controls=$('.inspection-controls');
+// Invisible intrinsic-size copies keep the next section fixed across all service texts.
+const visibleDescription=$('.service-copy-stack > .service-description');
+for(const serviceData of data.services){const copy=visibleDescription.cloneNode(true);copy.classList.add('service-sizer');copy.removeAttribute('aria-live');copy.setAttribute('aria-hidden','true');copy.inert=true;copy.querySelector('[data-service-title]').textContent=serviceData.title;copy.querySelector('[data-service-text]').textContent=serviceData.text;copy.querySelector('[data-service-items]').replaceChildren(...serviceData.items.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));copy.querySelectorAll('*').forEach(el=>{for(const attr of [...el.attributes])if(attr.name.startsWith('data-')||attr.name==='id')el.removeAttribute(attr.name)});visibleDescription.parentElement.append(copy);}
 let service=-1,frame=0;
 const photoRatios={'module-hero-v2.webp':1672/941,'documentation-v2.webp':1672/941,'water-design-v2.webp':1086/1448,'inspection-interior-v2.webp':1086/1448,'inspection-module-v2.webp':1448/1086,'inspection-basins-v2.webp':1448/1086};
 const photoStage=$('.service-image-stage');
 let currentPhoto=$('.service-visual'),currentFile='module-hero-v2.webp',requestedFile=currentFile,photoTicket=0,photoTransition=Promise.resolve();
 currentPhoto.style.setProperty('--image-ratio',photoRatios[currentFile]);
+function fitServiceLayers(){const height=photoStage.clientHeight,width=photoStage.clientWidth;for(const figure of photoStage.children){const ratio=parseFloat(figure.style.getPropertyValue('--image-ratio'))||16/9;figure.style.width=Math.min(width,height*ratio)+'px';}}
+const photoSizeObserver=new ResizeObserver(fitServiceLayers);photoSizeObserver.observe(photoStage);fitServiceLayers();
 const decodedPhotos=new Map();
 function preparePhoto(file){if(!decodedPhotos.has(file)){const img=new Image();img.decoding='async';img.src=''+file;decodedPhotos.set(file,img.decode().then(()=>img).catch(err=>{decodedPhotos.delete(file);throw err}));}return decodedPhotos.get(file);}
 async function renderServicePhoto(file,alt){
@@ -37,7 +42,7 @@ async function renderServicePhoto(file,alt){
   if(file===currentFile){panel.removeAttribute('aria-busy');return;}
   const old=currentPhoto,next=document.createElement('figure');next.className='service-visual';next.style.setProperty('--image-ratio',photoRatios[file]||ready.naturalWidth/ready.naturalHeight);
   const wrap=document.createElement('div');wrap.className='service-image-wrap';const img=ready.cloneNode();img.alt=alt;img.width=ready.naturalWidth;img.height=ready.naturalHeight;img.setAttribute('data-service-image','');wrap.append(img);next.append(wrap);
-  old.setAttribute('aria-hidden','true');old.querySelector('img').removeAttribute('data-service-image');photoStage.append(next);currentPhoto=next;currentFile=file;
+  old.setAttribute('aria-hidden','true');old.querySelector('img').removeAttribute('data-service-image');photoStage.append(next);fitServiceLayers();currentPhoto=next;currentFile=file;
   photoTransition=(async()=>{if(!reduced.matches){const a=next.animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-in-out',fill:'both'});const b=old.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-in-out',fill:'both'});await Promise.all([a.finished,b.finished]);a.cancel();b.cancel();}old.remove();})();
   await photoTransition;if(ticket===photoTicket)panel.removeAttribute('aria-busy');
  }catch(err){if(ticket===photoTicket){requestedFile=currentFile;panel.removeAttribute('aria-busy');}}
@@ -64,3 +69,7 @@ function cleanPageAddress(){if(location.hash)history.replaceState(null,'',locati
 document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link||e.defaultPrevented)return;const target=document.getElementById(link.hash.slice(1));if(!target)return;e.preventDefault();target.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});if(link.classList.contains('skip-link')){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}cleanPageAddress();});
 addEventListener('hashchange',cleanPageAddress);
 cleanPageAddress();
+
+// Measure every mobile story paragraph once per width so changing the stage cannot move the sections below.
+function sizeStoryParagraph(){const copy=$('[data-story-description]');if(!copy.offsetWidth)return;const measure=copy.cloneNode();measure.removeAttribute('data-story-description');measure.setAttribute('aria-hidden','true');measure.inert=true;Object.assign(measure.style,{position:'absolute',visibility:'hidden',left:'0',top:'0',width:copy.clientWidth+'px',height:'auto',minHeight:'0',margin:'0'});copy.parentElement.append(measure);let height=0;for(const step of steps){measure.textContent=step.querySelector('p').textContent;height=Math.max(height,measure.getBoundingClientRect().height)}measure.remove();copy.style.minHeight=Math.ceil(height)+'px';}
+document.fonts.ready.then(sizeStoryParagraph);let storySizeFrame;addEventListener('resize',()=>{cancelAnimationFrame(storySizeFrame);storySizeFrame=requestAnimationFrame(sizeStoryParagraph)});sizeStoryParagraph();
