@@ -49,3 +49,6 @@ footer{padding:38px var(--pad);border-top:1px solid #d6e1d8;display:grid;grid-te
 .inspection-controls{grid-row:2;width:100%;margin:0;padding-top:15px}
 @media(max-width:850px) and (min-width:601px){.service-description{min-height:450px}}
 @media(max-width:600px){.service-description{min-height:370px}}
+
+/* Общая ось фотографии и внешней перемотки */
+.service-media>.inspection-controls{width:100%;max-width:none;justify-self:center;margin-inline:auto;justify-content:center}

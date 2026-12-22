@@ -56,5 +56,11 @@ $$('[data-solution]').forEach(b=>b.addEventListener('click',()=>{const d=data.so
 $('.dialog-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>{document.body.style.overflow='';lastFocus?.focus({preventScroll:true})});
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
-$('[data-dialog-contact]').addEventListener('click',e=>{e.preventDefault();dialog.close();$('#contacts').scrollIntoView({behavior:reduced.matches?'instant':'smooth'});history.replaceState(null,'','#contacts')});
+$('[data-dialog-contact]').addEventListener('click',e=>{e.preventDefault();dialog.close();$('#contacts').scrollIntoView({behavior:reduced.matches?'instant':'smooth'});history.replaceState(null,'',location.pathname+location.search)});
 const sections=$$('main section[id]');const observe=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))})},{rootMargin:'-15% 0px -60% 0px'});sections.forEach(s=>observe.observe(s));
+
+// Внутренняя навигация прокручивает страницу, не добавляя якоря в адрес.
+function cleanPageAddress(){if(location.hash)history.replaceState(null,'',location.pathname+location.search);}
+document.addEventListener('click',e=>{const link=e.target.closest('a[href^="#"]');if(!link||e.defaultPrevented)return;const target=document.getElementById(link.hash.slice(1));if(!target)return;e.preventDefault();target.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});if(link.classList.contains('skip-link')){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}cleanPageAddress();});
+addEventListener('hashchange',cleanPageAddress);
+cleanPageAddress();
